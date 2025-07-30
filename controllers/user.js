@@ -63,6 +63,7 @@ export const profile = async (req, res) => {
     success: true,
     message: '',
     result: {
+      id: req.user.id,
       account: req.user.account,
       role: req.user.role,
       cart: req.user.cartQuantity,
