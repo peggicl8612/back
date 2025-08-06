@@ -19,11 +19,13 @@ const schema = new Schema(
       default: 0,
     },
     likedBy: [{ type: Schema.Types.ObjectId, ref: 'user' }],
-    createdAt: {
-      type: Date,
-    },
+
     author: {
       type: String,
+    },
+    views: {
+      type: Number,
+      default: 0,
     },
   },
   {

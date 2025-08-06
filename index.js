@@ -3,6 +3,7 @@ import express from 'express'
 import mongoose from 'mongoose'
 import { StatusCodes } from 'http-status-codes'
 import routerArticle from './routers/article.js'
+import routerComment from './routers/comment.js'
 import routerUser from './routers/user.js'
 import routerProduct from './routers/product.js'
 import routerOrder from './routers/order.js'
@@ -32,6 +33,7 @@ app.use((error, req, res, next) => {
 })
 
 app.use('/article', routerArticle)
+app.use('/', routerComment)
 app.use('/user', routerUser)
 app.use('/product', routerProduct)
 app.use('/order', routerOrder)

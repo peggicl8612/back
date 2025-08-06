@@ -221,3 +221,87 @@ export const unlike = async (req, res) => {
     })
   }
 }
+
+export const FailedRemove = async (req, res) => {
+  try {
+    const { id } = req.params
+    console.log('收到要刪除的文章 id', id)
+
+    if (!validator.isMongoId(id)) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'IdInvalid',
+      })
+    }
+
+    // 先找到文章
+    const foundArticle = await article.findById(id)
+    console.log('找到的文章', foundArticle)
+
+    if (!foundArticle) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: 'Article Not Found',
+      })
+    }
+    // 檢查是否為作者
+    if (foundArticle.author.toString() !== req.user.id) {
+      return res.status(StatusCodes.FORBIDDEN).json({
+        success: false,
+        message: 'PermissionDenied',
+      })
+    }
+
+    await article.deleteOne()
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: 'deleteSuccess',
+    })
+  } catch (error) {
+    console.log('delete Article Failed', error)
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'serverError',
+    })
+  }
+}
+
+export const remove = async (req, res) => {
+  try {
+    const { id } = req.params
+    console.log('收到要刪除的文章 id:', id)
+
+    if (!validator.isMongoId(id)) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'IdInvalid',
+      })
+    }
+
+    const deletedArticle = await article.findOneAndDelete({
+      _id: id,
+      author: req.user.id,
+    })
+
+    console.log('真正被刪掉的文章:', deletedArticle)
+
+    if (!deletedArticle) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: 'Article Not Found or Permission Denied',
+      })
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: 'deleteSuccess',
+    })
+  } catch (error) {
+    console.log('delete Article Failed', error)
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'serverError',
+    })
+  }
+}
